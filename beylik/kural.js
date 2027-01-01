@@ -17,8 +17,18 @@ const KURAL = {
   // Bahçedeki her yapı 1'den 50'ye çıkar. bedel: her seviyede bedel çarpanı. sure: gerçek oyundaki süre, dakika = a * (seviye - 1) ^ b.
   // sureler: ayar.js'teki zaman hangisini derse o işler. yapi: n. seviyeye çıkma süresi, saniye. uretim: tarla, ahır, yağ ve un süresinin katı. gun: iller kaç saniyede bir akçe yollar
   // hizli: saniyeler, denemeyi baştan sona gezmek için. orta: 10. seviye beş dakika, 20. seviye yarım saat, 30. seviye bir saat on dakika
-  // pay: evin kaç seviye üstüne çıkılabilir. usta: her ustanın tutulabildiği konak seviyesi, ustaBedel: tutma bedeli. Oyun iki ustayla başlar
-  seviye: { cok: 50, bedel: 1.16, sure: [.094, 2.53], sureler: { hizli: { yapi: n => 4 * 1.17 ** (n - 1), uretim: 1, gun: 90 }, orta: { yapi: n => 8 + 2.1 * (n - 1) ** 2.257, uretim: 3, gun: 300 } }, pay: 1, usta: [1, 1, 5, 10, 18, 26], ustaBedel: [0, 0, 800, 4000, 15000, 60000] },
+  // pay: evin kaç seviye üstüne çıkılabilir
+  seviye: { cok: 50, bedel: 1.16, sure: [.094, 2.53], sureler: { hizli: { yapi: n => 4 * 1.17 ** (n - 1), uretim: 1, gun: 90 }, orta: { yapi: n => 8 + 2.1 * (n - 1) ** 2.257, uretim: 3, gun: 300 } }, pay: 1 },
+  // Firuze: köyün değerli taşı. Yalnız iki işe yarar: süren işi hemen bitirir, yeni usta getirir. Savaşta hiçbir gücü yoktur.
+  // ilk: oyunun başında verilen. usta: üçüncü ustadan başlayarak bedeller. cikan: çevreden toplarken sırayla çıkan, kayada boş çıkmayan her sefer bir fazla. konak: her konak seviyesinin hediyesi, on: 10, 20, 30... gorev: Dede Korkut'un işi
+  // hiz: [kat, üs], bedel = kat x kalan dakika ^ üs. basari: [hedef, firuze] basamakları
+  firuze: { ilk: 50, usta: [0, 0, 500, 1000, 1500, 2000], cikan: [2, 0, 3, 1, 0, 5, 0, 2, 1, 0, 4, 0, 3, 0, 1, 6, 0, 2, 0, 2], konak: 10, on: 50, gorev: 10, hiz: { hizli: [2.5, .85], orta: [1.4, .85], gercek: [.75, .8] }, sor: 10, basari: {
+    zafer: { ad: 'Yağma zaferi', ne: 'yağmada sancak al', kad: [[5, 10], [25, 30], [100, 80], [300, 200]] },
+    il: { ad: 'Kurtarılan iller', ne: 'il kurtar', kad: [[3, 10], [15, 30], [40, 80], [100, 200]] },
+    cevre: { ad: 'Köyün çevresi', ne: 'ağaç, kaya ya da tümsek topla', kad: [[10, 10], [50, 30], [200, 80], [600, 200]] },
+    yapi: { ad: 'Kuran el', ne: 'yapı kur ya da büyüt', kad: [[25, 10], [100, 30], [300, 80], [800, 200]] },
+    yardim: { ad: 'Beyliğe yardım', ne: 'koli ver', kad: [[5, 10], [50, 30], [200, 80], [500, 200]] },
+    istanbul: { ad: 'İstanbul’un kapısı', ne: 'İstanbul’u kurtar', kad: [[1, 100]] } } },
   // Köyün çevresi: ağaç, kaya ve toprak tümseği. Birini toplamak bir ustayı oyalar, toplanan yer sırayla yeniden dolar. ver: konak seviyesine göre çıkan. kat: iş süresinin katı. adim: kaç saniyede bir yenisi çıkar
   cevre: { adim: { hizli: 20, orta: 120, gercek: 7200 }, tur: {
     agac: { ad: 'Ağaç', is: 'Kes', suren: 'Ağaç kesiyor', cik: 'odun', kat: 1, ver: n => 4 + Math.floor(n / 3), bilgi: 'Odunu konağını büyütürken kullanırsın.' },
@@ -69,7 +79,9 @@ const KURAL = {
   const Z = S.sureler[typeof AYAR === 'undefined' ? 'hizli' : AYAR.zaman] || S.sureler.hizli; K.gun = Z.gun; [K.bekle, K.uretim, K.isle].forEach((l, i) => Object.keys(l).forEach(k => i ? l[k].sure *= Z.uretim : l[k] *= Z.uretim));
   K.saniye = (n, kat = 1) => { const s = Z.yapi(n) * kat; return s < 60 ? Math.round(s) : s < 600 ? Math.round(s / 5) * 5 : Math.round(s / 60) * 60; };
   K.kurSure = ac => K.saniye(Math.max(1, Math.ceil(ac / 2))); // yeni yapının kurulması: ileride açılan yapı daha uzun sürer
-  K.usta = ev => S.usta.filter(n => ev >= n).length;
+  // Firuze: kalan saniyeyi bitirmenin bedeli, n. kez toplayınca çıkan, konağın n. seviyesinin hediyesi
+  const F = K.firuze, HZ = F.hiz[globalThis.AYAR?.zaman] || F.hiz.hizli; K.hizBedel = sn => Math.max(1, Math.ceil(HZ[0] * (Math.max(0, sn) / 60) ** HZ[1]));
+  K.firuzeCikan = (n, tur) => { const v = F.cikan[n % F.cikan.length]; return v && tur === 'kaya' ? v + 1 : v; }; K.firuzeKonak = n => n < 2 ? 0 : n % 10 ? F.konak : F.on;
   K.cevreSn = (tur, ev) => Math.ceil(Math.max(20, .22 * K.saniye(Math.max(2, ev))) * K.cevre.tur[tur].kat / 5) * 5; // bir ağacı kesmenin süresi
   K.cevreAdim = K.cevre.adim[globalThis.AYAR?.zaman] || K.cevre.adim.hizli;
   // n. seviyenin malzemesi: bir iki ağaçla başlar, dört ağaç ve üç kayaya çıkar. Surlar yalnız taş ister
