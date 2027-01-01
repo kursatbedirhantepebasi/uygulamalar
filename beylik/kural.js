@@ -22,7 +22,8 @@ const KURAL = {
   // Firuze: köyün değerli taşı. Yalnız iki işe yarar: süren işi hemen bitirir, yeni usta getirir. Savaşta hiçbir gücü yoktur.
   // ilk: oyunun başında verilen. usta: üçüncü ustadan başlayarak bedeller. cikan: çevreden toplarken sırayla çıkan, kayada boş çıkmayan her sefer bir fazla. konak: her konak seviyesinin hediyesi, on: 10, 20, 30... gorev: Dede Korkut'un işi
   // hiz: [kat, üs], bedel = kat x kalan dakika ^ üs. basari: [hedef, firuze] basamakları
-  firuze: { ilk: 50, usta: [0, 0, 500, 1000, 1500, 2000], cikan: [2, 0, 3, 1, 0, 5, 0, 2, 1, 0, 4, 0, 3, 0, 1, 6, 0, 2, 0, 2], konak: 10, on: 50, gorev: 10, hiz: { hizli: [2.5, .85], orta: [1.4, .85], gercek: [.75, .8] }, sor: 10, basari: {
+  // gunluk: çevreden bir günde en çok bu kadar çıkar. Firuze kıymetli kalsın: bedava gelen oyuncuyu büyütür, önde koşmak isteyen ileride satın alır
+  firuze: { ilk: 50, gunluk: 15, usta: [0, 0, 500, 1000, 1500, 2000], cikan: [2, 0, 3, 1, 0, 5, 0, 2, 1, 0, 4, 0, 3, 0, 1, 6, 0, 2, 0, 2], konak: 10, on: 50, gorev: 10, hiz: { hizli: [2.5, .85], orta: [1.4, .85], gercek: [.75, .8] }, sor: 10, basari: {
     zafer: { ad: 'Yağma zaferi', ne: 'yağmada sancak al', kad: [[5, 10], [25, 30], [100, 80], [300, 200]] },
     il: { ad: 'Kurtarılan iller', ne: 'il kurtar', kad: [[3, 10], [15, 30], [40, 80], [100, 200]] },
     cevre: { ad: 'Köyün çevresi', ne: 'ağaç, kaya ya da tümsek topla', kad: [[10, 10], [50, 30], [200, 80], [600, 200]] },
