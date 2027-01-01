@@ -7,8 +7,8 @@ const TIPKI = (() => {
   M.us = (a, n) => { let r = n % 1 ? G.sqrt(a) : 1; for (let i = G.floor(n); i > 0; i--) r *= a; return r; }; return M;
 })();
 const KURAL = {
-  fiyat: { zeytin: 8, biber: 14, sogan: 5, bugday: 6, yag: 40, un: 28, bal: 24, peynir: 20, kivi: 14 },
-  urunAd: { zeytin: 'zeytin', biber: 'biber', sogan: 'soğan', bugday: 'buğday', yag: 'zeytinyağı', un: 'un', bal: 'bal', peynir: 'peynir', kivi: 'kivi' },
+  fiyat: { zeytin: 8, biber: 14, sogan: 5, bugday: 6, yag: 40, un: 28, bal: 24, peynir: 20, kivi: 14, odun: 6, tas: 7 },
+  urunAd: { odun: 'odun', tas: 'taş', zeytin: 'zeytin', biber: 'biber', sogan: 'soğan', bugday: 'buğday', yag: 'zeytinyağı', un: 'un', bal: 'bal', peynir: 'peynir', kivi: 'kivi' },
   bekle: { zeytin: 40, sogan: 25, biber: 30, bugday: 35 }, koli: { zeytin: 6, sogan: 5, biber: 3, bugday: 5 },
   // Kendi kendine üretenler: ürün, ilk seviyede koli, seviye başına artış, saniye
   uretim: { ahir: { cik: 'peynir', ilk: 2, art: .3, sure: 30 }, aricilik: { cik: 'bal', ilk: 2, art: .25, sure: 26 } },
@@ -17,8 +17,15 @@ const KURAL = {
   // Bahçedeki her yapı 1'den 50'ye çıkar. bedel: her seviyede bedel çarpanı. sure: gerçek oyundaki süre, dakika = a * (seviye - 1) ^ b.
   // sureler: ayar.js'teki zaman hangisini derse o işler. yapi: n. seviyeye çıkma süresi, saniye. uretim: tarla, ahır, yağ ve un süresinin katı. gun: iller kaç saniyede bir akçe yollar
   // hizli: saniyeler, denemeyi baştan sona gezmek için. orta: 10. seviye beş dakika, 20. seviye yarım saat, 30. seviye bir saat on dakika
-  // pay: evin kaç seviye üstüne çıkılabilir. usta: yeni ustanın geldiği ev seviyeleri
-  seviye: { cok: 50, bedel: 1.16, sure: [.094, 2.53], sureler: { hizli: { yapi: n => 4 * 1.17 ** (n - 1), uretim: 1, gun: 90 }, orta: { yapi: n => 8 + 2.1 * (n - 1) ** 2.257, uretim: 3, gun: 300 } }, pay: 1, usta: [1, 2, 6, 14, 26, 40] },
+  // pay: evin kaç seviye üstüne çıkılabilir. usta: her ustanın tutulabildiği konak seviyesi, ustaBedel: tutma bedeli. Oyun iki ustayla başlar
+  seviye: { cok: 50, bedel: 1.16, sure: [.094, 2.53], sureler: { hizli: { yapi: n => 4 * 1.17 ** (n - 1), uretim: 1, gun: 90 }, orta: { yapi: n => 8 + 2.1 * (n - 1) ** 2.257, uretim: 3, gun: 300 } }, pay: 1, usta: [1, 1, 5, 10, 18, 26], ustaBedel: [0, 0, 800, 4000, 15000, 60000] },
+  // Köyün çevresi: ağaç, kaya ve toprak tümseği. Birini toplamak bir ustayı oyalar, toplanan yer sırayla yeniden dolar. ver: konak seviyesine göre çıkan. kat: iş süresinin katı. adim: kaç saniyede bir yenisi çıkar
+  cevre: { adim: { hizli: 20, orta: 120, gercek: 7200 }, tur: {
+    agac: { ad: 'Ağaç', is: 'Kes', suren: 'Ağaç kesiyor', cik: 'odun', kat: 1, ver: n => 4 + Math.floor(n / 3), bilgi: 'Odunu konağını büyütürken kullanırsın.' },
+    kaya: { ad: 'Kaya', is: 'Kır', suren: 'Taş kırıyor', cik: 'tas', kat: 1.4, ver: n => 3 + Math.floor(n / 4), bilgi: 'Taşı konağını ve surlarını büyütürken kullanırsın.' },
+    tumsek: { ad: 'Toprak tümseği', is: 'Kaz', suren: 'Toprak kazıyor', cik: 'akce', kat: 1.8, ver: n => 30 + 20 * n, bilgi: 'Toprağın altından eski akçeler çıkar.' } } },
+  // Askerin azığı: geliştirirken akçenin yanında bu üründen de ister
+  azik: { pehlivan: 'sogan', okcu: 'biber', atli: 'bugday', merdiven: 'zeytin', koc: 'yag', lagim: 'un', deli: 'bal', tepegoz: 'peynir', sahmaran: 'bal', anka: 'peynir' },
   // kur: açmanın akçesi. taban: ikinci seviyenin akçesi. gor: 10, 20, 30 ve 40. seviyede gelen değişiklik
   yapi: {
     ev: { ad: 'Konak', kur: 0, taban: 90, gor: ['Taş konak', 'Bey konağı', 'Kuleli saray', 'Altın burçlar'] },
@@ -63,6 +70,11 @@ const KURAL = {
   K.saniye = (n, kat = 1) => { const s = Z.yapi(n) * kat; return s < 60 ? Math.round(s) : s < 600 ? Math.round(s / 5) * 5 : Math.round(s / 60) * 60; };
   K.kurSure = ac => K.saniye(Math.max(1, Math.ceil(ac / 2))); // yeni yapının kurulması: ileride açılan yapı daha uzun sürer
   K.usta = ev => S.usta.filter(n => ev >= n).length;
+  K.cevreSn = (tur, ev) => Math.ceil(Math.max(20, .22 * K.saniye(Math.max(2, ev))) * K.cevre.tur[tur].kat / 5) * 5; // bir ağacı kesmenin süresi
+  K.cevreAdim = K.cevre.adim[globalThis.AYAR?.zaman] || K.cevre.adim.hizli;
+  // n. seviyenin malzemesi: bir iki ağaçla başlar, dört ağaç ve üç kayaya çıkar. Surlar yalnız taş ister
+  K.malzeme = (tip, n) => { const a = K.cevre.tur.agac.ver(n - 1), t = K.cevre.tur.kaya.ver(n - 1); return n < 3 ? {} : tip === 'konak' ? { odun: Math.min(4, Math.ceil(n / 3)) * a, tas: Math.min(3, Math.floor(n / 3)) * t } : tip === 'sur' || tip === 'kapi' ? { tas: Math.min(2, Math.ceil(n / 6)) * t } : {}; };
+  K.azikSay = (t, n) => Math.min(40, /^(yag|un)$/.test(K.azik[t]) ? 1 + Math.ceil(n / 3) : 2 + n);
   K.kap = s => s ? on(150 * 1.07 ** (s - 1)) : 90;
   K.verim = s => 1 + (Math.max(1, s) - 1) * .08;
   K.kac = (id, s) => { const u = K.uretim[id]; return u.ilk + Math.floor((s - 1) * u.art); };
@@ -74,7 +86,7 @@ const KURAL = {
   // O seviyenin kazandırdığı
   K.ver = (id, s) => { const u = { zeytin: 'zeytin', biber: 'biber', sogan: 'soğan', bugday: 'buğday' }[id], yz = Math.round((K.verim(s) - 1) * 100), sn = n => String(n).replace('.', ',');
     if (u) return s < 2 ? `${u[0].toLocaleUpperCase('tr')}${u.slice(1)} verir${id === 'bugday' ? ', değirmende un olur' : ''}.` : `Yüzde ${yz} fazla ${u} verir.`;
-    if (id === 'ev') return `Öteki yapılar ${Math.min(S.cok, s + S.pay)}. seviyeye kadar büyür. ${K.usta(s)} ustan olur.`;
+    if (id === 'ev') return `Öteki yapılar ${Math.min(S.cok, s + S.pay)}. seviyeye kadar büyür.`;
     if (id === 'pazar') return s < 2 ? 'Ürün satar, beylikteki arkadaşına yollarsın.' : `Her ürünü yüzde ${(s - 1) * 2} pahalıya satarsın.`;
     if (id === 'islik') return `Üç koli zeytinden bir koli yağ çıkar. Yağ ${sn(K.isle.sure(id, s))} saniyede sıkılır.`; if (id === 'degirmen') return `Üç koli buğdaydan bir koli un çıkar. Un ${sn(K.isle.sure(id, s))} saniyede öğütülür.`;
     if (id === 'aricilik') return `Kendi kendine ${K.kac(id, s)} koli bal verir.`; if (id === 'ahir') return `Kendi kendine ${K.kac(id, s)} koli peynir verir.`;
