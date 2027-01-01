@@ -10,6 +10,12 @@ KURAL.saldiri = {
   beylik: { kisi: 5, hak: 2, hazirlikSaat: 12, savasSaat: 24, ara: 3.2, hazirlik: 15, savas: 300, ilk: 9, sik: 13, odul: 300, teselli: 90 },
   uye: [['Elif', 3, '#6a55ea'], ['Hasan', 1, '#0f8f83'], ['Murat', 0, '#d98a12'], ['Zeynep', -1, '#2f78c9']]
 };
+// Sefer haritası: herkesin kendi haritası. Yurdun dışındaki seksen ili bilgisayar tutar. tekfur: Marmara'daki eski kaleler, kalanı haydut yuvası
+// uzak: yurda yakınlık sırası şundan küçükse seviyeye eklenen. hazine: yağma ganimetinin katı. gun: bitince kaç gün sonra yenilenir, her sefer kat kat zorlaşır
+KURAL.sefer = {
+  tekfur: 'İstanbul,Edirne,Kırklareli,Tekirdağ,Çanakkale,Balıkesir,Bursa,Yalova,Kocaeli,Sakarya,Bilecik'.split(','), uzak: [[12, -1], [30, 0], [55, 1], [99, 2]], hazine: { haydut: 1.5, tekfur: 2 }, vergi: 5, gun: 30, zor: 2, kat: .25, odul: s => 60 + s * 25, bitti: s => 1000 + s * 200,
+  nik: ['Tilki', 'Karga', 'Çakal', 'Sansar', 'Kirpi', 'Porsuk', 'Palabıyık', 'Fırtına', 'Gölge', 'Baltalı', 'Kurnaz', 'Uykusuz', 'Tombul'], ad: ['Hamza', 'Musa', 'Bekir', 'Remzi', 'Şaban', 'Dursun', 'Yakup', 'Selim', 'Cafer', 'Kadir', 'Rıfat', 'Nuri']
+};
 const RAKIP = (() => {
   const Math = TIPKI;
   const Q = KURAL.saldiri, KK = KURAL.kale, YP = KK.yapi, W = KK.en, H = KK.boy, S50 = KK.seviye.cok;
