@@ -32,8 +32,8 @@ const KURAL = {
     istanbul: { ad: 'İstanbul’un kapısı', ne: 'İstanbul’u kurtar', kad: [[1, 100]] } } },
   // Köyün çevresi: ağaç, kaya ve toprak tümseği. Birini toplamak bir ustayı oyalar, toplanan yer sırayla yeniden dolar. ver: konak seviyesine göre çıkan. kat: iş süresinin katı. adim: kaç saniyede bir yenisi çıkar
   cevre: { adim: { hizli: 20, orta: 120, gercek: 7200 }, tur: {
-    agac: { ad: 'Ağaç', is: 'Kes', suren: 'Ağaç kesiyor', cik: 'odun', kat: 1, ver: n => 4 + Math.floor(n / 3), bilgi: 'Odunu konağını büyütürken kullanırsın.' },
-    kaya: { ad: 'Kaya', is: 'Kır', suren: 'Taş kırıyor', cik: 'tas', kat: 1.4, ver: n => 3 + Math.floor(n / 4), bilgi: 'Taşı konağını ve surlarını büyütürken kullanırsın.' },
+    agac: { ad: 'Ağaç', is: 'Kes', suren: 'Ağaç kesiyor', cik: 'odun', kat: 1, ver: n => 4 + Math.floor(n / 3), bilgi: 'Odunu çarşıda satarsın.' },
+    kaya: { ad: 'Kaya', is: 'Kır', suren: 'Taş kırıyor', cik: 'tas', kat: 1.4, ver: n => 3 + Math.floor(n / 4), bilgi: 'Taşı çarşıda satarsın.' },
     tumsek: { ad: 'Toprak tümseği', is: 'Kaz', suren: 'Toprak kazıyor', cik: 'akce', kat: 1.8, ver: n => 30 + 20 * n, bilgi: 'Toprağın altından eski akçeler çıkar.' } } },
   // Askerin azığı: geliştirirken akçenin yanında bu üründen de ister
   azik: { pehlivan: 'sogan', okcu: 'biber', atli: 'bugday', merdiven: 'zeytin', koc: 'yag', lagim: 'un', deli: 'bal', tepegoz: 'peynir', sahmaran: 'bal', anka: 'peynir' },
@@ -85,8 +85,6 @@ const KURAL = {
   K.firuzeCikan = (n, tur) => { const v = F.cikan[n % F.cikan.length]; return v && tur === 'kaya' ? v + 1 : v; }; K.firuzeKonak = n => n < 2 ? 0 : n % 10 ? F.konak : F.on;
   K.cevreSn = (tur, ev) => Math.ceil(Math.max(20, .22 * K.saniye(Math.max(2, ev))) * K.cevre.tur[tur].kat / 5) * 5; // bir ağacı kesmenin süresi
   K.cevreAdim = K.cevre.adim[globalThis.AYAR?.zaman] || K.cevre.adim.hizli;
-  // n. seviyenin malzemesi: bir iki ağaçla başlar, dört ağaç ve üç kayaya çıkar. Surlar yalnız taş ister
-  K.malzeme = (tip, n) => { const a = K.cevre.tur.agac.ver(n - 1), t = K.cevre.tur.kaya.ver(n - 1); return n < 3 ? {} : tip === 'konak' ? { odun: Math.min(4, Math.ceil(n / 3)) * a, tas: Math.min(3, Math.floor(n / 3)) * t } : tip === 'sur' || tip === 'kapi' ? { tas: Math.min(2, Math.ceil(n / 6)) * t } : {}; };
   K.azikSay = (t, n) => Math.min(40, /^(yag|un)$/.test(K.azik[t]) ? 1 + Math.ceil(n / 3) : 2 + n);
   K.kap = s => s ? on(150 * 1.07 ** (s - 1)) : 90;
   K.verim = s => 1 + (Math.max(1, s) - 1) * .08;

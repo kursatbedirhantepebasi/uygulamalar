@@ -96,7 +96,7 @@ KURAL.kale = {
     if (n - 1 > K.acilis.talim) r.push({ t: 'yapi', tip: 'talim', sev: n - Q.geri.talim, say: 1 });
     if (tip) r.push({ t: 'yapi', tip, sev: n - 1, say: tip === 'sur' ? 1 : Math.min(4, K.cok(tip, n - 1)) });
     if (n - Q.geri.hepsi > 1) r.push({ t: 'hepsi', sev: n - Q.geri.hepsi }); if (n - Q.geri.ordu > 1) r.push({ t: 'ordu', sev: n - Q.geri.ordu });
-    Object.entries(KURAL.malzeme('konak', n)).forEach(([tip, k]) => r.push({ t: 'mal', tip, n: k })); if (n % 5 === 0) r.push({ t: 'zafer', say: Q.zafer[n / 5 - 1] }); SART[n] = r;
+    if (n % 5 === 0) r.push({ t: 'zafer', say: Q.zafer[n / 5 - 1] }); SART[n] = r;
   }
   K.sart = n => SART[n] || [];
   // n. seviyede açılanlar: [{ t, tip, k }] k: kaçıncısı
