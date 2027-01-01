@@ -15,8 +15,10 @@ const KURAL = {
   // İşleyenler: 3 koli girer, 1 koli çıkar. sure: birinci seviyede saniye
   isle: { islik: { gir: 'zeytin', cik: 'yag', sure: 10, ad: 'sık' }, degirmen: { gir: 'bugday', cik: 'un', sure: 9, ad: 'öğüt' } },
   // Bahçedeki her yapı 1'den 50'ye çıkar. bedel: her seviyede bedel çarpanı. sure: gerçek oyundaki süre, dakika = a * (seviye - 1) ^ b.
-  // deneme: denemede ilk süre ve her seviyede çarpan. İlk seviyeler saniyeler sürer, 30. seviye altı dakika. pay: evin kaç seviye üstüne çıkılabilir. usta: yeni ustanın geldiği ev seviyeleri
-  seviye: { cok: 50, bedel: 1.16, sure: [.094, 2.53], deneme: [4, 1.17], pay: 1, usta: [1, 2, 6, 14, 26, 40] },
+  // sureler: ayar.js'teki zaman hangisini derse o işler. yapi: n. seviyeye çıkma süresi, saniye. uretim: tarla, ahır, yağ ve un süresinin katı. gun: iller kaç saniyede bir akçe yollar
+  // hizli: saniyeler, denemeyi baştan sona gezmek için. orta: 10. seviye beş dakika, 20. seviye yarım saat, 30. seviye bir saat on dakika
+  // pay: evin kaç seviye üstüne çıkılabilir. usta: yeni ustanın geldiği ev seviyeleri
+  seviye: { cok: 50, bedel: 1.16, sure: [.094, 2.53], sureler: { hizli: { yapi: n => 4 * 1.17 ** (n - 1), uretim: 1, gun: 90 }, orta: { yapi: n => 8 + 2.1 * (n - 1) ** 2.257, uretim: 3, gun: 300 } }, pay: 1, usta: [1, 2, 6, 14, 26, 40] },
   // kur: açmanın akçesi. taban: ikinci seviyenin akçesi. gor: 10, 20, 30 ve 40. seviyede gelen değişiklik
   yapi: {
     ev: { ad: 'Konak', kur: 0, taban: 90, gor: ['Taş konak', 'Bey konağı', 'Kuleli saray', 'Altın burçlar'] },
@@ -57,7 +59,9 @@ const KURAL = {
   const K = KURAL, S = K.seviye, on = n => Math.round(n / 5) * 5; // seviyeden sayıya giden bütün formüller burada
   K.bedel = (id, n) => n === 1 ? K.yapi[id].kur : on(K.yapi[id].taban * S.bedel ** (n - 2));
   K.dakika = n => { const m = Math.max(1, S.sure[0] * Math.max(1, n - 1) ** S.sure[1]); return m > 60 ? on(m) : Math.round(m); }; // gerçek oyunda n. seviyeye çıkma süresi
-  K.saniye = n => { const s = S.deneme[0] * S.deneme[1] ** (n - 1); return s < 60 ? Math.round(s) : Math.round(s / 5) * 5; }; // denemede
+  const Z = S.sureler[typeof AYAR === 'undefined' ? 'hizli' : AYAR.zaman] || S.sureler.hizli; K.gun = Z.gun; [K.bekle, K.uretim, K.isle].forEach((l, i) => Object.keys(l).forEach(k => i ? l[k].sure *= Z.uretim : l[k] *= Z.uretim));
+  K.saniye = n => { const s = Z.yapi(n); return s < 60 ? Math.round(s) : s < 600 ? Math.round(s / 5) * 5 : Math.round(s / 60) * 60; };
+  K.kurSure = ac => K.saniye(Math.max(1, Math.ceil(ac / 2))); // yeni yapının kurulması: ileride açılan yapı daha uzun sürer
   K.usta = ev => S.usta.filter(n => ev >= n).length;
   K.kap = s => s ? on(150 * 1.07 ** (s - 1)) : 90;
   K.verim = s => 1 + (Math.max(1, s) - 1) * .08;
