@@ -11,9 +11,17 @@ KURAL.saldiri = {
   uye: [['Elif', 3, '#6a55ea'], ['Hasan', 1, '#0f8f83'], ['Murat', 0, '#d98a12'], ['Zeynep', -1, '#2f78c9']]
 };
 // Sefer haritası: herkesin kendi haritası. Yurdun dışındaki seksen ili bilgisayar tutar. tekfur: Marmara'daki eski kaleler, kalanı haydut yuvası
-// uzak: yurda yakınlık sırası şundan küçükse seviyeye eklenen. hazine: yağma ganimetinin katı. gun: bitince kaç gün sonra yenilenir, her sefer kat kat zorlaşır
+// Köylerin seviyesi konağa göre belirlenir, konak büyüyünce harita baştan başlar. boy: il büyüklüğü. kay: konak seviyesine eklenen, küçük illerde konak büyüdükçe biraz daha iner. hazine: yağma ganimetinin katı. vergi: günlük akçe. gun: bitince kaç gün sonra yenilenir, her sefer kat kat zorlaşır
 KURAL.sefer = {
-  tekfur: 'İstanbul,Edirne,Kırklareli,Tekirdağ,Çanakkale,Balıkesir,Bursa,Yalova,Kocaeli,Sakarya,Bilecik'.split(','), uzak: [[12, -1], [30, 0], [55, 1], [99, 2]], hazine: { haydut: 1.5, tekfur: 2 }, vergi: 5, gun: 30, zor: 2, kat: .25, odul: s => 60 + s * 25, bitti: s => 1000 + s * 200,
+  tekfur: 'İstanbul,Edirne,Kırklareli,Tekirdağ,Çanakkale,Balıkesir,Bursa,Yalova,Kocaeli,Sakarya,Bilecik'.split(','), boy: [
+    { ad: 'Küçük il', kay: s => -2 - Math.round(s / 10), hazine: .9, vergi: 3, odul: .6, olcek: .7 },
+    { ad: 'Orta il', kay: () => 0, hazine: 1.3, vergi: 5, odul: 1, olcek: .82 },
+    { ad: 'Büyük il', kay: () => 1, hazine: 1.7, vergi: 8, odul: 1.4, olcek: .92 },
+    { ad: 'Büyük şehir', kay: () => 3, hazine: 2.3, vergi: 12, odul: 2, olcek: 1.05 },
+    { ad: 'En büyük şehir', kay: () => 5, hazine: 3.5, vergi: 25, odul: 4, olcek: 1.25 }],
+  kucuk: 'Bayburt,Tunceli,Ardahan,Gümüşhane,Kilis,Artvin,Çankırı,Iğdır,Bartın,Sinop,Bilecik,Kırşehir,Erzincan,Karabük,Karaman,Burdur,Kırıkkale,Bingöl,Kars,Hakkari,Yalova,Nevşehir,Bolu,Amasya,Siirt,Rize'.split(','),
+  buyuk: 'Hatay,Manisa,Kayseri,Samsun,Balıkesir,Tekirdağ,Kahramanmaraş,Aydın,Van,Sakarya,Denizli,Muğla,Eskişehir,Mardin,Trabzon,Malatya,Erzurum,Ordu'.split(','), sehir: 'Ankara,İzmir,Bursa,Antalya,Konya,Adana,Gaziantep,Şanlıurfa,Kocaeli,Mersin,Diyarbakır'.split(','),
+  gun: 30, zor: 2, kat: .25, odul: s => 60 + s * 25, bitti: s => 1000 + s * 200,
   nik: ['Tilki', 'Karga', 'Çakal', 'Sansar', 'Kirpi', 'Porsuk', 'Palabıyık', 'Fırtına', 'Gölge', 'Baltalı', 'Kurnaz', 'Uykusuz', 'Tombul'], ad: ['Hamza', 'Musa', 'Bekir', 'Remzi', 'Şaban', 'Dursun', 'Yakup', 'Selim', 'Cafer', 'Kadir', 'Rıfat', 'Nuri']
 };
 const RAKIP = (() => {
