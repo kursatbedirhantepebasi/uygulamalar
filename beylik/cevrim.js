@@ -27,7 +27,7 @@ const CEVRIM = (() => {
   // Savaş sonuçları: bağlantı koparsa cihazda bekler, gelince yollanır
   let akiyor = 0; const kuyruk = oku(KYR, []); async function bosalt() {
     if (akiyor) return; akiyor = 1;
-    while (kuyruk.length) { const q = kuyruk[0]; if (Date.now() - q.an < 15e5) { try { const r = await cagir(q.is, q.v); if (r?.toplam != null) { D().san = r.toplam; } } catch (e) { if (!e.kural) break; if (Date.now() - q.an < 3e4) O.bildir(e.message); } } kuyruk.shift(); koy(KYR, kuyruk); }
+    while (kuyruk.length) { const q = kuyruk[0]; if (Date.now() - q.an < 15e5) { try { const r = await cagir(q.is, q.v); if (r?.toplam != null) { D().san = r.toplam; } } catch (e) { if (!e.kural) break; if (e.message.startsWith('Çok hızlı')) { setTimeout(bosalt, 8000); break; } if (Date.now() - q.an < 3e4) O.bildir(e.message); } } kuyruk.shift(); koy(KYR, kuyruk); }
     akiyor = 0;
   }
   const yolla = (is, v) => { kuyruk.push({ is, v, an: Date.now() }); koy(KYR, kuyruk); return bosalt(); };
