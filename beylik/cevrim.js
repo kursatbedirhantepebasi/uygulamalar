@@ -136,9 +136,11 @@ const CEVRIM = (() => {
   }
   let sonCiz = '', sonGor = ''; function ciz(zor) {
     const k = $('klan'), a = document.activeElement, yz = a?.tagName === 'INPUT' && k.contains(a), gor = [!!C.b, C.tab, !!C.form].join(); if (yz && !zor && gor === sonGor) { const s = $('soh'); if (s) { s.innerHTML = sohCiz(); s.scrollTop = 1e6; } return; }
-    if (C.tab === 'sohbet' && C.b) { C.yeni = 0; basYaz(); } const h = icerik(); if (h === sonCiz && k.firstChild && !zor) return; const y0 = k.scrollTop, s0 = $('soh'), alt = !s0 || s0.scrollHeight - s0.scrollTop - s0.clientHeight < 40, sy = s0?.scrollTop; sonCiz = h; sonGor = gor; k.innerHTML = h; k.scrollTop = y0; const s = $('soh'); if (s) s.scrollTop = alt ? 1e6 : sy; if (!C.b && C.ben && !C.liste && !C.listeT) listele();
+    if (C.tab === 'sohbet' && C.b) { C.yeni = 0; basYaz(); } const h = icerik(); if (h === sonCiz && k.firstChild && !zor) return; const y0 = k.scrollTop, s0 = $('soh'), alt = !s0 || s0.scrollHeight - s0.scrollTop - s0.clientHeight < 40, sy = s0?.scrollTop; sonCiz = h; sonGor = gor; k.innerHTML = h; k.scrollTop = y0; const s = $('soh'); if (s) s.scrollTop = alt ? 1e6 : sy; if (listeEski(8e3)) listele();
   }
-  async function listele() { C.listeT = 1; try { C.liste = await cagir('beylik_listele', { ara: C.ara }); } catch { C.liste = C.liste || []; } C.listeT = 0; if (D().klan) ciz(); }
+  // Beyliği olmayan, pencereyi her açtığında ve açık tutarken yeni kurulan beylikleri görür
+  const listeEski = ms => !C.b && C.ben && !C.listeT && (!C.liste || Date.now() - C.listeAn > ms);
+  async function listele() { C.listeT = 1; C.listeAn = Date.now(); try { C.liste = await cagir('beylik_listele', { ara: C.ara }); } catch { C.liste = C.liste || []; } C.listeT = 0; if (D().klan) ciz(); }
   function basYaz() { const b = $('ben'), y = C.b ? `${C.b.ad} Beyliği` : C.ben?.ad || D().ag?.ad || 'Köyüm', e = b.querySelector('b'); if (e.textContent !== y) e.textContent = y; b.querySelector('i').style.background = C.b?.renk || RENK[0]; const n = $('nav').querySelector('[data-e=klan]'); if (n) n.classList.toggle('nk', C.yeni > 0 && !D().klan); }
   const birak = () => { C.b = null; C.mesaj = []; C.sonM = 0; C.liste = null; beylikYaz(); C.rk = KR.klan.U[1]; O.haritaTaze(); };
 
@@ -177,6 +179,7 @@ const CEVRIM = (() => {
   function kare(s) {
     if (!C.ben) return; if (C.oteki && sakin()) { const r = C.oteki; C.oteki = null; otekiAc(r); O.bildir('Köyün öteki cihazında ilerlemiş, oradan sürüyor'); durum(); }
     if (s > (C.yazT ||= s + 12)) { C.yazT = s + 20; yaz(); } if (s > C.t) { C.t = s + 45; durum(); if (kuyruk.length) bosalt(); }
+    if (D().klan && listeEski(15e3)) listele();
     if (!C.kartT && !C.ben.anahtar && O.konakSev() > 2 && D().say.zafer && D().ekran === 'koy' && !D().klan && sakin() && $('yeni').hidden && $('dede').hidden && $('kutu').hidden) { C.kartT = 1; anahtarKart(); }
   }
   const bagla = o => { O = o; D = o.D; IK = o.IK; };

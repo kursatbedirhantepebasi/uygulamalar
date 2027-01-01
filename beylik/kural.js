@@ -60,7 +60,7 @@ const KURAL = {
   K.bedel = (id, n) => n === 1 ? K.yapi[id].kur : on(K.yapi[id].taban * S.bedel ** (n - 2));
   K.dakika = n => { const m = Math.max(1, S.sure[0] * Math.max(1, n - 1) ** S.sure[1]); return m > 60 ? on(m) : Math.round(m); }; // gerçek oyunda n. seviyeye çıkma süresi
   const Z = S.sureler[typeof AYAR === 'undefined' ? 'hizli' : AYAR.zaman] || S.sureler.hizli; K.gun = Z.gun; [K.bekle, K.uretim, K.isle].forEach((l, i) => Object.keys(l).forEach(k => i ? l[k].sure *= Z.uretim : l[k] *= Z.uretim));
-  K.saniye = n => { const s = Z.yapi(n); return s < 60 ? Math.round(s) : s < 600 ? Math.round(s / 5) * 5 : Math.round(s / 60) * 60; };
+  K.saniye = (n, kat = 1) => { const s = Z.yapi(n) * kat; return s < 60 ? Math.round(s) : s < 600 ? Math.round(s / 5) * 5 : Math.round(s / 60) * 60; };
   K.kurSure = ac => K.saniye(Math.max(1, Math.ceil(ac / 2))); // yeni yapının kurulması: ileride açılan yapı daha uzun sürer
   K.usta = ev => S.usta.filter(n => ev >= n).length;
   K.kap = s => s ? on(150 * 1.07 ** (s - 1)) : 90;

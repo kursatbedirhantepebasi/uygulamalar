@@ -162,6 +162,13 @@ const KUSAT = (() => {
   const kayit = (S, duzen, ek) => ({ duzen, kom: S.kom, o: { tohum: S.tohum, bas: S.bas, guc: S.guc, as: S.as, ordu: S.ordu, kart: S.kartIlk, servet: S.servet, sevM: ek?.sevM }, surum: 4, sancak: S.sancak, yuzde: S.yuzde, ...ek });
   // Rakip klanın ordusu kalenin gücüne göre büyür, ama kaleden yavaş büyür: savunmaya verilen akçe boşa gitmez
   const AG = { evren: 1.8, yuva: 1.2, kule: 1.5, mancinik: 2, zemberek: 2, kazan: 1, kisla: 1.5 }, rakip = (d, tohum = Math.floor(Math.random() * 99)) => { const l = d.filter(b => AG[b.tip]), g = l.reduce((s, b) => s + AG[b.tip], 0), f = Math.max(.55, Math.min(2.3, .8 + (g - 10.5) / 7 * .35)), r = Math.round; return RAKIP.ozelKat({ pehlivan: r(7 * f), okcu: r(7 * f), atli: r(2 * f), merdiven: f > 1.5 ? 2 : 1, koc: f > 1.3 ? 1 : 0, lagim: f > 1.65 ? 3 : 0 }, d.find(b => b.tip === 'konak')?.sev || 1, tohum, 1); }, rakipSev = d => { const l = d.filter(b => AG[b.tip]), g = l.reduce((s, b) => s + AG[b.tip], 0) || 1, n = Math.max(1, Math.round(1 + (l.reduce((s, b) => s + AG[b.tip] * b.sev, 0) / g - 1) * .85)); return Object.fromEntries(Object.keys(AS).map(t => [t, n])); };
-  return { kur, tekrar, rakip, rakipSev, oto, otoSonuc, kayit, ac, sigar, W, H, DT };
+  // Hazır köy düzeni: aynı yapılar aynı seviyede kalır, yalnız yerleri değişir. q: { d, y, v, sil, kapi, yer: { tip: [[x, y], ...] } }. Dönen listenin başında l'deki yapılar aynı sırayla durur, surlar arkadan gelir
+  const diz = (q, l, konak, surSev) => {
+    const r = l.filter(b => !YP[b.tip].sur).map(b => ({ ...b })), s = ac({ ...q, yapi: [] }, surSev), sur = s.filter(b => b.tip === 'sur').slice(0, KK.cok('sur', konak)), kapi = s.filter(b => b.tip === 'kapi').slice(0, YP.kapi.cok), w = [...sur, ...kapi], ok = [], kal = [];
+    const t = {}; r.forEach(b => (t[b.tip] ||= []).push(b)); Object.keys(t).forEach(k => t[k].slice().sort((a, b) => b.sev - a.sev).forEach((b, i) => { const y = q.yer[k]?.[i], a = y && { ...b, x: y[0], y: y[1] }; if (a && sigar([...w, ...ok], a)) { b.x = a.x; b.y = a.y; ok.push(b); } else kal.push(b); }));
+    kal.forEach(b => { let en = null; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const a = { ...b, x, y }; if (!sigar([...w, ...ok], a)) continue; const u = Math.hypot(x - b.x, y - b.y); if (!en || u < en[0]) en = [u, x, y]; } if (en) { b.x = en[1]; b.y = en[2]; ok.push(b); } });
+    return ok.length === r.length ? [...r, ...w] : null;
+  };
+  return { kur, tekrar, rakip, rakipSev, oto, otoSonuc, kayit, ac, diz, sigar, W, H, DT };
 })();
 if (typeof module !== 'undefined') module.exports = KUSAT;
