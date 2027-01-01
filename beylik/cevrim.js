@@ -57,10 +57,15 @@ const CEVRIM = (() => {
       if (r.yok) { C.ben = null; if (D().say.yurt) adSor(); O.ogrTaze(); } else { C.ben = r; C.kutu = D().ag.kutu; if (r.kayit) { if (sakin()) otekiAc(r); else C.oteki = r; } D().san = r.san; if (!D().say.yurt && !r.kayit) O.yurt(r.il); D().say.yurt = 1; basYaz(); bosalt(); durum(); haritaAl(1); } C.hazir = 1;
     } catch { setTimeout(basla, 8000); O.ogrTaze(); }
   }
-  async function kur(ad, il, b) { return dene(b, async () => { C.ben = await cagir('koy_kur', { ad, il }); C.hazir = 1; basYaz(); C.son = ''; await yaz(); durum(); haritaAl(1); return true; }); }
+  // Ad kutusunun altındaki uyarı: neden ilerlemediği kartın içinde yazar, imleç kutuya gider
+  function adHata(m) { const e = $('ogrAd') || $('agAd'), p = e?.nextElementSibling; if (!e) return O.bildir(m); e.classList.add('hatali'); if (p?.classList.contains('hta')) { p.textContent = m; p.hidden = false; } e.focus(); }
+  async function kur(ad, il, b) {
+    ad = (ad || '').trim().replace(/\s+/g, ' '); if (ad.length < 3) { adHata(ad ? 'Adın en az 3 harf olsun' : 'Önce buraya adını yaz'); return false; } const y = b?.textContent; if (b) { b.disabled = true; b.textContent = 'Köyün kuruluyor…'; }
+    try { C.ben = await cagir('koy_kur', { ad, il }); } catch (e) { if (b?.isConnected) { b.disabled = false; b.textContent = y; } adHata(e.message); return false; } C.hazir = 1; basYaz(); C.son = ''; yaz().then(() => { durum(); haritaAl(1); }); return true;
+  }
   const kart = h => { const k = $('yeni'); k.innerHTML = `<div class="kart ag">${h}</div>`; k.hidden = false; k.querySelector('input')?.focus?.(); };
-  const adGir = (id, yer, v = '', n = 16) => `<input id="${id}" class="yz" maxlength="${n}" placeholder="${yer}" value="${esc(v)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">`;
-  const adSor = () => kart(`<h2>Adın ne olsun?</h2><p>Öteki oyuncular seni bu adla görür.</p>${adGir('agAd', 'Adın')}<button class="ana" data-c="adVer">Tamam</button><button class="gc" data-c="anahtarGir">Köyüm var, anahtarımla gir</button>`);
+  const adGir = (id, yer, v = '', n = 16) => `<input id="${id}" class="yz" maxlength="${n}" placeholder="${yer}" value="${esc(v)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">`, HTA = '<p class="hta" role="alert" hidden></p>';
+  const adSor = () => kart(`<h2>Adın ne olsun?</h2><p>Öteki oyuncular seni bu adla görür.</p>${adGir('agAd', 'Adın')}${HTA}<button class="ana" data-c="adVer">Tamam</button><button class="gc" data-c="anahtarGir">Köyüm var, anahtarımla gir</button>`);
 
   /* ---- Durum: beylik, savaş, gelen saldırılar, hediyeler. Aralıklı sorulur ---- */
   async function durum() {
@@ -166,8 +171,10 @@ const CEVRIM = (() => {
     if (a === 'bsVazgec') { if (await dene(b, () => cagir('savas_vazgec'))) { C.b.ara = null; g.bs = null; ciz(1); } return durum(); }
   }
   document.addEventListener('click', e => { const m = e.target.closest?.('#soh.ag [data-m]'); if (m && !e.target.closest('button')) { C.mSec = C.mSec === +m.dataset.m ? 0 : +m.dataset.m; ciz(1); } });
-  document.addEventListener('input', e => { if (e.target.id === 'agMesaj') C.yazi = e.target.value; if (e.target.id === 'ogrAd') C.ogrAd = e.target.value; if (e.target.id === 'agAra') C.ara = e.target.value; if (e.target.id === 'agBey' && C.form) C.form.ad = e.target.value; });
-  document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; const q = { agMesaj: 'mesaj', agAra: 'ara', agAd: 'adVer', agKod: 'anahtarVer', agBey: 'beylikKur' }[e.target.id]; if (q) { e.preventDefault(); document.querySelector(`[data-c=${q}]`)?.click(); if (q !== 'mesaj') e.target.blur(); } });
+  document.addEventListener('input', e => { if (e.target.classList?.contains('hatali')) { e.target.classList.remove('hatali'); const p = e.target.nextElementSibling; if (p?.classList.contains('hta')) p.hidden = true; } if (e.target.id === 'agMesaj') C.yazi = e.target.value; if (e.target.id === 'ogrAd') C.ogrAd = e.target.value; if (e.target.id === 'agAra') C.ara = e.target.value; if (e.target.id === 'agBey' && C.form) C.form.ad = e.target.value; });
+  // iPhone klavyeyi kapatınca sayfa kayık kalabiliyor: yerine alınır
+  document.addEventListener('focusout', e => { if (e.target.tagName === 'INPUT') setTimeout(() => { if (document.activeElement?.tagName !== 'INPUT') scrollTo(0, 0); }, 60); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; if (e.target.id === 'ogrAd') { e.preventDefault(); return e.target.blur(); } const q = { agMesaj: 'mesaj', agAra: 'ara', agAd: 'adVer', agKod: 'anahtarVer', agBey: 'beylikKur' }[e.target.id]; if (q) { e.preventDefault(); document.querySelector(`[data-c=${q}]`)?.click(); if (q !== 'mesaj') e.target.blur(); } });
 
   /* ---- Ayarlar ve köy anahtarı ---- */
   const kodKutu = () => `<p class="kod">${C.kod}</p><button class="gorbt" data-c="kopya">Kopyala</button>`;
@@ -183,6 +190,6 @@ const CEVRIM = (() => {
   }
   const bagla = o => { O = o; D = o.D; IK = o.IK; };
   return { bagla, basla, kare, ciz, tik, yaz, durum, kur, sil, rakip, yagmaBitir, vur, savasBitir, oc, izle, dik, dikilir, katki, haritaAl, ayarEk, basYaz, esc, coz, kodla, C, get ben() { return C.ben; }, get b() { return C.b; },
-    ogrAd: () => `${adGir('ogrAd', 'Adın', C.ogrAd || '')}`, ogrAdi: () => C.ogrAd || '',
+    ogrAd: () => `<label class="adl" for="ogrAd">Adın</label>${adGir('ogrAd', 'Buraya adını yaz', C.ogrAd || '')}${HTA}<p class="adl">Köyünün ili</p>`, ogrAdi: () => C.ogrAd || '',
     async isVer(k, n) { const r = await dene(null, () => cagir('is_ver', { ne: k, n })); if (r) durum(); return r?.al || 0; }, async ara(b) { if (await dene(b, () => cagir('savas_ara'))) { D().bs = { faz: 'ara', kal: 99 }; O.gorevCiz(); if (D().klan) ciz(); C.dur = 0; setTimeout(durum, 1500); } }, async iste() { if (await dene(null, () => cagir('istek_ac', { ne: 'asker' }))) { D().destekT = 1; O.bildir('Beyliğine haber gitti, biri asker yollayınca burada görünür'); O.isler(); } } };
 })();
