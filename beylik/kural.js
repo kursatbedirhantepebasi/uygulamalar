@@ -16,7 +16,7 @@ const KURAL = {
   isle: { islik: { gir: 'zeytin', cik: 'yag', sure: 10, ad: 'sık' }, degirmen: { gir: 'bugday', cik: 'un', sure: 9, ad: 'öğüt' } },
   // Bahçedeki her yapı 1'den 50'ye çıkar. bedel: her seviyede bedel çarpanı. sure: gerçek oyundaki süre, dakika = a * (seviye - 1) ^ b.
   // deneme: denemede ilk süre ve her seviyede çarpan. İlk seviyeler saniyeler sürer, 30. seviye altı dakika. pay: evin kaç seviye üstüne çıkılabilir. usta: yeni ustanın geldiği ev seviyeleri
-  seviye: { cok: 50, bedel: 1.16, sure: [.094, 2.53], deneme: [4, 1.17], pay: 1, usta: [1, 2, 6, 14, 26] },
+  seviye: { cok: 50, bedel: 1.16, sure: [.094, 2.53], deneme: [4, 1.17], pay: 1, usta: [1, 2, 6, 14, 26, 40] },
   // kur: açmanın akçesi. taban: ikinci seviyenin akçesi. gor: 10, 20, 30 ve 40. seviyede gelen değişiklik
   yapi: {
     ev: { ad: 'Konak', kur: 0, taban: 90, gor: ['Taş konak', 'Bey konağı', 'Kuleli saray', 'Altın burçlar'] },
@@ -30,6 +30,8 @@ const KURAL = {
     aricilik: { ad: 'Arılık', kur: 200, taban: 70, gor: ['Beşinci kovan', 'Taş avlu', 'Sekiz kovan ve gölgelik', 'Altın çatılı kovanlar'] },
     ahir: { ad: 'Ahır', kur: 300, taban: 95, gor: ['İnek ve kara koyun', 'Yem kulesi', 'Taş yalak', 'Altın alem'] },
     talim: { ad: 'Talimhane', kur: 200, taban: 85, gor: ['İkinci nişan tahtası', 'Ok meydanı', 'Taş kışla', 'Altın toplu meydan'] },
+    demirci: { ad: 'Demirci', kur: 900, taban: 90, gor: ['Taş ocak', 'Kömürlük', 'Taş baca', 'Altın örs'] },
+    kervan: { ad: 'Kervansaray', kisa: 'Kervan', kur: 1500, taban: 95, gor: ['İkinci deve', 'Taş kemer', 'Kuleli kapı', 'Altın alem'] },
     ambar: { ad: 'Ambar', kur: 150, taban: 65, gor: ['Taş temel', 'Kesme taş', 'Bey ambarı', 'Altın çağ'] }
   },
   // Haftalık beylik işleri: savaşmak istemeyen de böyle yardım eder
@@ -63,6 +65,8 @@ const KURAL = {
   K.isle.sure = (id, s) => Math.max(2, Math.round(K.isle[id].sure * .97 ** (s - 1) * 10) / 10);
   // Uzun süreyi okunur yaz: 14 saat 50 dakika
   K.sureYaz = dk => { dk = Math.max(1, Math.round(dk)); const g = Math.floor(dk / 1440), s = Math.floor(dk % 1440 / 60), d = dk % 60; return g ? `${g} gün${s ? ` ${s} saat` : ''}` : s ? `${s} saat${d && s < 10 ? ` ${d} dakika` : ''}` : `${d} dakika`; };
+  // Demirci askeri güçlendirir. Kervan bir üründen kaç koli ister, çarşının kaç katını öder
+  K.demir = s => s * .005; K.kervan = { dk: 6, ara: 3, koli: s => 4 + Math.floor(s / 3), kat: s => 1.5 + s * .01 };
   // O seviyenin kazandırdığı
   K.ver = (id, s) => { const u = { zeytin: 'zeytin', biber: 'biber', sogan: 'soğan', bugday: 'buğday' }[id], yz = Math.round((K.verim(s) - 1) * 100), sn = n => String(n).replace('.', ',');
     if (u) return s < 2 ? `${u[0].toLocaleUpperCase('tr')}${u.slice(1)} verir${id === 'bugday' ? ', değirmende un olur' : ''}.` : `Yüzde ${yz} fazla ${u} verir.`;
@@ -70,5 +74,6 @@ const KURAL = {
     if (id === 'pazar') return s < 2 ? 'Ürün satar, beylikteki arkadaşına yollarsın.' : `Her ürünü yüzde ${(s - 1) * 2} pahalıya satarsın.`;
     if (id === 'islik') return `Üç koli zeytinden bir koli yağ çıkar. Yağ ${sn(K.isle.sure(id, s))} saniyede sıkılır.`; if (id === 'degirmen') return `Üç koli buğdaydan bir koli un çıkar. Un ${sn(K.isle.sure(id, s))} saniyede öğütülür.`;
     if (id === 'aricilik') return `Kendi kendine ${K.kac(id, s)} koli bal verir.`; if (id === 'ahir') return `Kendi kendine ${K.kac(id, s)} koli peynir verir.`;
+    if (id === 'demirci') return `Askerlerin yüzde ${sn(Math.round(K.demir(s) * 1000) / 10)} güçlenir.`; if (id === 'kervan') return `Gelen kervanlar çarşıdan yüzde ${Math.round((K.kervan.kat(s) - 1) * 100)} fazla öder.`;
     if (id === 'ambar') return `${K.kap(s)} koliye yer açılır.`; if (id === 'talim') { const q = KURAL.kale; return `Ordunda ${RAKIP.kap(s)} yer olur. Askerler ${Math.min(S.cok, s + q.seviye.pay)}. seviyeye kadar gelişir.`; } return K.yapi[id].yaz; };
 }

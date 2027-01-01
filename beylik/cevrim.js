@@ -4,7 +4,7 @@ const CEVRIM = (() => {
   if (!self.AYAR?.sunucu) return null;
   const SURUM = 1, KR = KURAL, KL = KR.kale, YP = KL.yapi, W = KL.en, H = KL.boy, AD = KR.urunAd, $ = i => document.getElementById(i), A62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
   // Köy yazısı bu sıraya dayanır: yeni yapı türü yalnız sona eklenir
-  const TUR = ['konak', 'kule', 'mancinik', 'zemberek', 'kazan', 'kisla', 'yuva', 'ambar', 'carsi', 'ev', 'zeytin', 'biber', 'sogan', 'bugday', 'islik', 'degirmen', 'aricilik', 'ahir', 'talim', 'cukur', 'sur', 'kapi'];
+  const TUR = ['konak', 'kule', 'mancinik', 'zemberek', 'kazan', 'kisla', 'yuva', 'ambar', 'carsi', 'ev', 'zeytin', 'biber', 'sogan', 'bugday', 'islik', 'degirmen', 'aricilik', 'ahir', 'talim', 'cukur', 'sur', 'kapi', 'demirci', 'kervan', 'evren'];
   const ILK = {}; KL.benim.yapi.forEach(([t]) => ILK[t] = (ILK[t] || 0) + 1);
   const RENK = ['#d63a26', '#e07b00', '#2f8f5a', '#0f8f97', '#1f7fc4', '#5b4bd6', '#c2417c', '#8a5a2b'], SIMGE = { dag: ['Dağ', '<path d="M2 20 9 7 13 13 15.500 9.500 22 20Z" fill="currentColor"/>'], dalga: ['Dalga', '<path d="M2 9q2.500-3 5 0t5 0 5 0 5 0M2 15.500q2.500-3 5 0t5 0 5 0 5 0" stroke="currentColor" stroke-width="2.800" fill="none" stroke-linecap="round"/>'], damla: ['Damla', '<path d="M12 2.500Q19 11 19 15T12 21.500 5 15 12 2.500Z" fill="currentColor"/>'] };
   let O, D, IK; // oyun.js içinden gelen işlevler

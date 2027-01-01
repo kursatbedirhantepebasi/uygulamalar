@@ -1,5 +1,5 @@
 // Büyük dosyalar bir kez iner, sonra cihazdan açılır. Sayfanın kendisi hep ağdan sorulur, ağ yoksa son hâli açılır.
-const AD = 'beylik-69e3b3b46d';
+const AD = 'beylik-7acb2552a9';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('beylik-') && k !== AD).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
